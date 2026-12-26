@@ -10,7 +10,7 @@ for(const s of document.querySelectorAll('.atl')){
   const fianco=(r,q,a,z,c)=>'<path d="M'+pt(r,a,0)+'L'+pt(q,a,0)+'L'+pt(q,a,z)+'L'+pt(r,a,z)+'Z" fill="'+c+'" stroke="'+c+'"/>';
   const spezza=(a,b)=>{const o=[];let x=a;for(const t of[90,270])if(t>x&&t<b){o.push([x,t]);x=t}o.push([x,b]);return o};
   const seg=(i)=>{const a=i*60+2,b=a+56,z=16+h[i]*46,k=Math.min(1,h[i]*16),R0=122,R1=236,m=(a+b)/2;
-    const c1=mix([92,64,166],[255,240,210],k),c2=mix([52,30,108],[205,172,116],k),c3=mix([42,22,92],[172,138,86],k);let o='';
+    const c1=mix([92,64,166],[255,240,210],k),c2=mix([52,30,108],[228,205,160],k),c3=mix([42,22,92],[208,182,138],k);let o='';
     o+=fianco(R0,R1,a,z,c3)+fianco(R0,R1,b,z,c3);
     for(const[x,y]of spezza(a,b)){const f=Math.cos((x+y)/2*P)<0;o+=f?muro(R1,x,y,z,c2):muro(R0,x,y,z,c3)}
     o+='<path d="M'+arco(R0,a,b,z)+'L'+arco(R1,b,a,z)+'Z" fill="'+c1+'"/>';
