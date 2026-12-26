@@ -16,9 +16,9 @@ for(const s of document.querySelectorAll('.atl')){
     o+='<path d="M'+arco(R0,a,b,z)+'L'+arco(R1,b,a,z)+'Z" fill="'+c1+'"/>';
     const y=-179*Math.cos(m*P)*K-z,x=179*Math.sin(m*P);
     return o+'<text x="'+(x+(i%3===1?Math.sign(x)*9*(1-k):0)).toFixed(1)+'" y="'+(y+13-(i>0&&i<5?14*(1-k):0)).toFixed(1)+'" text-anchor="middle" font-size="37" fill="'+(k>.5?'#1d0b42':'#d3c5f5')+'">'+ic[i]+'</text>'};
-  const giro=(a,b)=>{const z=8+h[6]*40,k=Math.min(1,h[6]*5);
-    return '<path d="M'+arco(276,a,b,0)+'L'+arco(276,b,a,z)+'Z" fill="#45d0bd" fill-opacity="'+(.10+.16*k)+'"/><path d="M'+arco(276,a,b,z)+'" fill="none" stroke="'+mix([92,64,166],[69,208,189],k)+'" stroke-width="13"/><path d="M'+arco(276,a,b,0)+'" fill="none" stroke="#45d0bd" stroke-opacity="'+(.2+.3*k)+'" stroke-width="3"/>'};
-  const disegna=()=>{const y=-276*K*-1-(8+h[6]*40);
+  const giro=(a,b)=>{const z=8+h[6]*46,k=h[6];
+    return '<path d="M'+arco(276,a,b,0)+'L'+arco(276,b,a,z)+'Z" fill="#45d0bd" fill-opacity="'+(.10+.16*k)+'"/><path d="M'+arco(276,a,b,z)+'" fill="none" stroke="'+mix([92,64,166],[69,208,189],k)+'" stroke-width="'+(11+7*k).toFixed(1)+'"/><path d="M'+arco(276,a,b,0)+'" fill="none" stroke="#45d0bd" stroke-opacity="'+(.2+.3*k)+'" stroke-width="3"/>'};
+  const disegna=()=>{const y=-276*K*-1-(8+h[6]*46);
     svg.innerHTML=giro(-90,90)+[0,5,1,4,2,3].map(seg).join('')+giro(90,270)+
       '<rect x="-54" y="'+(y-25).toFixed(1)+'" width="108" height="50" rx="25" fill="'+mix([92,64,166],[69,208,189],Math.min(1,h[6]*5))+'"/><text x="0" y="'+(y+12).toFixed(1)+'" text-anchor="middle" font-size="34" fill="'+(h[6]>.2?'#1d0b42':'#e1d6fa')+'">'+ic[6]+'</text>'};
   const muovi=v=>{cancelAnimationFrame(raf);const h0=h.slice(),t0=performance.now();
@@ -27,7 +27,7 @@ for(const s of document.querySelectorAll('.atl')){
   bt.forEach((b,i)=>b.addEventListener('click',()=>{
     bt.forEach((o,j)=>{o.setAttribute('aria-pressed',i===j);ta[j].hidden=i!==j;no[j].hidden=i!==j});
     const n=D[i][7];le.forEach((e,j)=>{const c=D[i][j];e.className=c?'':'zero';e.lastElementChild.textContent=c?c+' '+W[0]+' '+n:W[1]});
-    s.classList.add('scelta');spegni();muovi(D[i].slice(0,7).map(c=>c?1:0));
+    s.classList.add('scelta');spegni();muovi(D[i].slice(0,7).map((c,j)=>j===6?(c?Math.max(.18,c/D[i][7]):0):(c?1:0)));
     const p=s.querySelector('.palco');if(innerWidth<900||p.getBoundingClientRect().top>innerHeight*.55)p.scrollIntoView({block:'start'})}));
   const rid=matchMedia('(prefers-reduced-motion:reduce)').matches;
   let ti=0,i0=-1;
@@ -35,7 +35,7 @@ for(const s of document.querySelectorAll('.atl')){
   const passo=()=>{i0=(i0+1)%bt.length;const i=i0,n=D[i][7];
     bt.forEach((o,j)=>o.classList.toggle('ev',i===j));
     le.forEach((e,j)=>{const c=D[i][j];e.className=c?'':'zero';e.lastElementChild.textContent=c?c+' '+W[0]+' '+n:W[1]});
-    muovi(D[i].slice(0,7).map(c=>c?1:0))};
+    muovi(D[i].slice(0,7).map((c,j)=>j===6?(c?Math.max(.18,c/D[i][7]):0):(c?1:0)))};
   const avvia=()=>{if(ti||rid||s.classList.contains('scelta'))return;passo();ti=setInterval(passo,3000)};
   if(!rid&&'IntersectionObserver'in window)new IntersectionObserver(es=>{for(const e of es){
     if(s.classList.contains('scelta')){spegni();return}
