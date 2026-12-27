@@ -147,7 +147,7 @@ legend{font-weight:700;padding:0;margin-bottom:7px}
 .elenco{list-style:none;padding:0;margin:0}
 .mx{display:grid;grid-template-columns:minmax(0,1fr) 84px 392px;gap:4px 20px;align-items:center;padding:11px 0;border-top:1px solid #dcd2f3}
 .cap{position:sticky;top:60px;background:#fff;font-weight:700;font-size:15px;border:0;border-bottom:2px solid var(--viola);z-index:2}
-.nm{font-weight:600}.nm small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.nm{font-weight:600;min-width:0;overflow-wrap:break-word}.nm small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
 .nm em{font:700 13px Figtree,sans-serif;background:var(--acqua);color:var(--fondo);border-radius:6px;padding:2px 8px;margin-left:10px;white-space:nowrap}
 .gr{font:700 18px Lora,Georgia,serif;color:var(--viola);text-align:center}.cap span:nth-child(2){text-align:center}
 .ce{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
@@ -317,10 +317,15 @@ legend{font-weight:700;padding:0;margin-bottom:7px}
 .filtri .seg.on{background:var(--viola);border-color:var(--viola);color:#fff}
 .filtri [data-f=g] .seg.on b{background:#ffc83d;color:var(--fondo)}
 
-.estratto{background:var(--lilla);padding-top:clamp(36px,5vw,64px);padding-bottom:clamp(36px,5vw,64px)}
-.estratto h2{margin:0 0 10px;font:700 clamp(26px,3.4vw,38px)/1.15 Lora,Georgia,serif;color:var(--viola)}
-.estratto .sotto{margin:0 0 26px;max-width:62ch;color:var(--soft)}
-.estratto .cap{position:static;background:none}
-.estratto .elenco li{background:#fff}
-.estratto .chiudi{margin-top:26px;border:2px solid var(--viola);background:none;color:var(--viola);font:700 16px/1 Figtree,sans-serif;min-height:44px;padding:0 20px;border-radius:10px;cursor:pointer}
-.estratto .chiudi:hover,.estratto .chiudi:focus-visible{background:var(--viola);color:#fff}
+.estratto{background:var(--fondo);color:#fff;padding-top:clamp(40px,5.5vw,72px);padding-bottom:clamp(40px,5.5vw,72px)}
+.estratto .capo{display:flex;align-items:center;gap:clamp(16px,2.2vw,26px);flex-wrap:wrap}
+.estratto .bollo{font:800 clamp(30px,4vw,46px)/1 Figtree,sans-serif;background:#ffc83d;color:var(--fondo);border-radius:16px;padding:clamp(12px,1.5vw,18px) clamp(16px,2vw,24px);min-width:clamp(62px,7vw,96px);text-align:center;flex:none}
+.estratto h2{margin:0;font:700 clamp(27px,4vw,44px)/1.1 Lora,Georgia,serif;color:#fff}
+.estratto h2 .n{font-size:1.5em;color:var(--acqua);margin-right:.08em}
+.estratto .sotto{margin:22px 0 28px;max-width:62ch;font-size:clamp(16px,1.4vw,19px);color:#cfc2ea}
+.estratto .righe{background:#fff;color:var(--ink);border-radius:20px;padding:clamp(12px,1.8vw,26px) clamp(14px,2.2vw,30px)}
+.estratto .cap{position:static}
+@media(max-width:820px){.estratto .righe{padding:10px 0;border-radius:16px}
+.estratto .capo{gap:14px}}
+.estratto .chiudi{margin-top:28px;border:2px solid var(--acqua);background:none;color:var(--acqua);font:700 16px/1 Figtree,sans-serif;min-height:46px;padding:0 22px;border-radius:10px;cursor:pointer}
+.estratto .chiudi:hover,.estratto .chiudi:focus-visible{background:var(--acqua);color:var(--fondo)}

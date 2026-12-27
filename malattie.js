@@ -68,10 +68,12 @@ for(const s of document.querySelectorAll('.mal')){
 
   const est=document.createElement('section');
   est.className='band estratto'; est.id='estratto'; est.hidden=true;
-  est.innerHTML='<div class="in"><h2></h2><p class="sotto"></p><div class="righe"></div>'
+  est.innerHTML='<div class="in"><div class="capo"><span class="bollo"></span><h2></h2></div>'
+    +'<p class="sotto"></p><div class="righe"></div>'
     +'<button type="button" class="chiudi"></button></div>';
   sez.parentNode.insertBefore(est,sez);
-  const tit=est.querySelector('h2'), sotto=est.querySelector('.sotto'),
+  const tit=est.querySelector('h2'), bollo=est.querySelector('.bollo'),
+        sotto=est.querySelector('.sotto'),
         righe=est.querySelector('.righe'), chiudi=est.querySelector('.chiudi');
   chiudi.textContent=en?'Close this panel':'Chiudi questo riquadro';
   sotto.textContent=en
@@ -91,8 +93,11 @@ for(const s of document.querySelectorAll('.mal')){
       const mie=li.filter(x=>(x.dataset.g||'').split(' ').includes(n));
       if(!mie.length){document.getElementById('elenco').scrollIntoView({block:'start'});return}
       const area=nomiArea[i];
-      tit.textContent=(en?'The '+mie.length+' diseases of area ':'Le '+mie.length+' malattie dell\'area ')
-        +area.num+': '+area.nome.charAt(0).toLowerCase()+area.nome.slice(1);
+      const nome=area.nome.charAt(0).toLowerCase()+area.nome.slice(1);
+      bollo.textContent=area.num;
+      tit.innerHTML=en
+        ?'<span class="n">'+mie.length+'</span> diseases of area '+area.num+': '+nome
+        :'<span class="n">'+mie.length+'</span> malattie dell\'area '+area.num+': '+nome;
       righe.innerHTML='';
       if(cap) righe.appendChild(cap.cloneNode(true));
       const ul=document.createElement('ul'); ul.className='elenco';
