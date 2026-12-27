@@ -1,10 +1,8 @@
 for(const s of document.querySelectorAll('.mal')){
-  const li=[...s.querySelectorAll('.elenco li')],q=s.querySelector('[type=search]'),x=s.querySelector('[type=checkbox]'),
+  const li=[...s.querySelectorAll('.elenco li')],q=s.querySelector('[type=search]'),
     c=s.querySelector('.conta'),no=s.querySelector('.nessuna'),[u,m]=s.dataset.r.split('|'),
     en=document.documentElement.lang==='en',
-    seg=[...s.querySelectorAll('.seg')],
-    base=no.textContent.trim(),
-    piu=en?' Or untick the box above.':' Oppure togli la spunta qui sopra.';
+    seg=[...s.querySelectorAll('.seg')];
   const nor=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 
   /* elenco dei nomi suggeriti sotto il campo */
@@ -22,12 +20,11 @@ for(const s of document.querySelectorAll('.mal')){
     for(const o of seg){const v=o.dataset.v,on=!tutto&&(ag.has(v)||am.has(v));o.classList.toggle('on',on)}};
 
   const go=()=>{const w=nor(q.value).split(/\s+/);const vis=[];
-    for(const e of li){const d=e.dataset,ok=w.every(k=>d.n.includes(k))&&(!x.checked||d.x==='1');e.hidden=!ok;if(ok)vis.push(e)}
+    for(const e of li){const ok=w.every(k=>e.dataset.n.includes(k));e.hidden=!ok;if(ok)vis.push(e)}
     const n=vis.length;
     c.textContent=n+' '+(n===1?u:m);
     no.hidden=n>0;
-    if(!n) no.textContent=base+(x.checked?piu:'');
-    specchio(vis,!q.value.trim()&&!x.checked)};
+    specchio(vis,!q.value.trim())};
 
   const chiudi=()=>{sg.hidden=true;sg.innerHTML=''};
   const scegli=nome=>{q.value=nome;chiudi();go();
@@ -47,7 +44,6 @@ for(const s of document.querySelectorAll('.mal')){
   q.addEventListener('keydown',e=>{if(e.key==='Escape')chiudi();
     if(e.key==='Enter'){const b=sg.querySelector('button');if(!sg.hidden&&b){b.click();e.preventDefault()}}});
   q.addEventListener('blur',()=>setTimeout(chiudi,160));
-  x.addEventListener('change',()=>{chiudi();go()});
 
   /* l'elenco si apre sempre intero: nessun filtro arriva da fuori */
   go();
