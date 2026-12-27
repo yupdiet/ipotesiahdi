@@ -19,16 +19,20 @@ for(const s of document.querySelectorAll('.mal')){
     if(!tutto) for(const e of vis){ag.add(e.dataset.g);for(const k of (e.dataset.m||'').split(' '))if(k)am.add(k)}
     for(const o of seg){const v=o.dataset.v,on=!tutto&&(ag.has(v)||am.has(v));o.classList.toggle('on',on)}};
 
+  /* la malattia scelta fra i suggerimenti: l'elenco mostra lei sola */
+  let scelta=null;
+
   const go=()=>{const w=nor(q.value).split(/\s+/);const vis=[];
-    for(const e of li){const ok=w.every(k=>e.dataset.n.includes(k));e.hidden=!ok;if(ok)vis.push(e)}
+    for(const e of li){const ok=scelta?e===scelta:w.every(k=>e.dataset.n.includes(k));e.hidden=!ok;if(ok)vis.push(e)}
     const n=vis.length;
     c.textContent=n+' '+(n===1?u:m);
     no.hidden=n>0;
     specchio(vis,!q.value.trim())};
 
   const chiudi=()=>{sg.hidden=true;sg.innerHTML=''};
-  const scegli=nome=>{q.value=nome;chiudi();go();
-    const t=nomi.find(o=>o.nome===nome);if(t&&!t.e.hidden)t.e.scrollIntoView({block:'center'});q.focus()};
+  const scegli=nome=>{const t=nomi.find(o=>o.nome===nome);
+    q.value=nome;scelta=t?t.e:null;chiudi();go();
+    if(t&&!t.e.hidden)t.e.scrollIntoView({block:'center'});q.focus()};
   const suggerisci=()=>{const v=nor(q.value);
     if(v.length<2){chiudi();return}
     const vis=nomi.filter(o=>o.n.includes(v)&&!o.e.hidden);
@@ -40,7 +44,7 @@ for(const s of document.querySelectorAll('.mal')){
     sg.hidden=false;
     sg.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>scegli(el[i].nome)))};
 
-  q.addEventListener('input',()=>{go();suggerisci()});
+  q.addEventListener('input',()=>{scelta=null;go();suggerisci()});
   q.addEventListener('keydown',e=>{if(e.key==='Escape')chiudi();
     if(e.key==='Enter'){const b=sg.querySelector('button');if(!sg.hidden&&b){b.click();e.preventDefault()}}});
   q.addEventListener('blur',()=>setTimeout(chiudi,160));
