@@ -69,22 +69,24 @@ for(const s of document.querySelectorAll('.mal')){
   const est=document.createElement('section');
   est.className='band estratto'; est.id='estratto'; est.hidden=true;
   est.innerHTML='<div class="in"><div class="capo"><span class="bollo"></span><h2></h2></div>'
-    +'<p class="sotto"></p><div class="righe"></div>'
+    +'<div class="righe"></div>'
     +'<button type="button" class="chiudi"></button></div>';
   sez.parentNode.insertBefore(est,sez);
   const tit=est.querySelector('h2'), bollo=est.querySelector('.bollo'),
-        sotto=est.querySelector('.sotto'),
         righe=est.querySelector('.righe'), chiudi=est.querySelector('.chiudi');
   chiudi.textContent=en?'Back to the six areas':'Torna alle sei aree';
-  sotto.textContent=en
-    ?'Below this panel the complete list of all 205 diseases stays as it is, with the search box.'
-    :'Sotto questo riquadro resta l\'elenco completo delle 205 malattie, con la ricerca per nome.';
 
-  let origine=null;
+  let origine=null, spinto=false;
   const nascondi=()=>{est.hidden=true; righe.innerHTML=''};
-  chiudi.addEventListener('click',()=>{const t=origine; nascondi();
-    if(t){const y=t.getBoundingClientRect().top+window.scrollY-110;
-      window.scrollTo({top:y>0?y:0}); }});
+  const vaiAllOrigine=()=>{const t=origine; if(!t) return;
+    const y=t.getBoundingClientRect().top+window.scrollY-110;
+    window.scrollTo({top:y>0?y:0})};
+  /* indietro: il pulsante e la freccia del browser riportano dove si era */
+  const torna=()=>{if(spinto){history.back();return} nascondi(); vaiAllOrigine()};
+  chiudi.addEventListener('click',torna);
+  window.addEventListener('popstate',()=>{spinto=false;
+    if(!est.hidden){nascondi(); vaiAllOrigine();
+      setTimeout(vaiAllOrigine,60); setTimeout(vaiAllOrigine,220)}});
   const q=sez.querySelector('[type=search]');
   if(q) q.addEventListener('input',()=>{if(q.value.trim())nascondi()});
 
@@ -106,6 +108,7 @@ for(const s of document.querySelectorAll('.mal')){
       for(const x of mie){const c=x.cloneNode(true); c.hidden=false; ul.appendChild(c)}
       righe.appendChild(ul);
       est.hidden=false; origine=a.closest('section')||a;
+      if(!spinto){try{history.pushState({ahdi:'estratto'},'')}catch(e){} spinto=true}
       requestAnimationFrame(()=>{const y=est.getBoundingClientRect().top+window.scrollY-72;
         window.scrollTo({top:y>0?y:0})});
     });
