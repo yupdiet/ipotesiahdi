@@ -52,3 +52,55 @@ for(const s of document.querySelectorAll('.mal')){
   /* l'elenco si apre sempre intero: nessun filtro arriva da fuori */
   go();
 }
+
+/* «Vedile nell'elenco completo»: le malattie dell'area arrivano sopra, l'elenco completo resta sotto */
+(function(){
+  const sez=document.querySelector('.mal'); if(!sez) return;
+  const bott=[...document.querySelectorAll('.nomi > a[href="#elenco"]')]; if(!bott.length) return;
+  const en=document.documentElement.lang==='en';
+  const li=[...sez.querySelectorAll('.elenco li')];
+  const cap=sez.querySelector('.cap');
+  const nomiArea=[...sez.querySelectorAll('[data-f=g] .seg')].map(s=>{
+    const b=s.querySelector('b'), t=s.textContent.replace(b.textContent,'').trim();
+    return {num:b.textContent.trim(), nome:t};
+  });
+  if(nomiArea.length<bott.length) return;
+
+  const est=document.createElement('section');
+  est.className='band estratto'; est.id='estratto'; est.hidden=true;
+  est.innerHTML='<div class="in"><h2></h2><p class="sotto"></p><div class="righe"></div>'
+    +'<button type="button" class="chiudi"></button></div>';
+  sez.parentNode.insertBefore(est,sez);
+  const tit=est.querySelector('h2'), sotto=est.querySelector('.sotto'),
+        righe=est.querySelector('.righe'), chiudi=est.querySelector('.chiudi');
+  chiudi.textContent=en?'Close this panel':'Chiudi questo riquadro';
+  sotto.textContent=en
+    ?'Below this panel the complete list of all 205 diseases stays as it is, with the search box.'
+    :'Sotto questo riquadro resta l\'elenco completo delle 205 malattie, con la ricerca per nome.';
+
+  const nascondi=()=>{est.hidden=true; righe.innerHTML=''};
+  chiudi.addEventListener('click',()=>{nascondi();
+    document.getElementById('elenco').scrollIntoView({block:'start'})});
+  const q=sez.querySelector('[type=search]');
+  if(q) q.addEventListener('input',()=>{if(q.value.trim())nascondi()});
+
+  bott.forEach((a,i)=>{
+    const n=String(i+1);
+    a.addEventListener('click',e=>{
+      e.preventDefault();
+      const mie=li.filter(x=>(x.dataset.g||'').split(' ').includes(n));
+      if(!mie.length){document.getElementById('elenco').scrollIntoView({block:'start'});return}
+      const area=nomiArea[i];
+      tit.textContent=(en?'The '+mie.length+' diseases of area ':'Le '+mie.length+' malattie dell\'area ')
+        +area.num+': '+area.nome.charAt(0).toLowerCase()+area.nome.slice(1);
+      righe.innerHTML='';
+      if(cap) righe.appendChild(cap.cloneNode(true));
+      const ul=document.createElement('ul'); ul.className='elenco';
+      for(const x of mie){const c=x.cloneNode(true); c.hidden=false; ul.appendChild(c)}
+      righe.appendChild(ul);
+      est.hidden=false;
+      requestAnimationFrame(()=>{const y=est.getBoundingClientRect().top+window.scrollY-72;
+        window.scrollTo({top:y>0?y:0})});
+    });
+  });
+})();
