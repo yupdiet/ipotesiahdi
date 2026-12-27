@@ -1,0 +1,111 @@
+name: papers
+on:
+  push:
+    branches: [papers]
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the author's preprints from Zenodo and build their pages
+        run: |
+          cat > /tmp/b.py <<'EOF'
+          import json,re,html,hashlib,os,time,urllib.request
+          from urllib.parse import quote
+          S='https://ipotesiahdi.it/'
+          P=[
+          (23338739,23086796,'antigenic-homeostasis-disruption',['Autoimmunity','Immune-mediated disease','Autoantigens','Cryptic antigens','Antigenic homeostasis','Post-translational modification','AHDI hypothesis'],[]),
+          (23207704,23207703,'admission-framework-antigen-driven-chronic-disease',None,['The framework has four components','The framework was applied']),
+          (23342585,23298999,'maps-and-clocks-ageing-artery-skin-brain',['Ageing','Atherosclerosis','Telomere attrition','Epigenetic clock','Photoageing','White matter hyperintensities','Tissue barrier','AHDI hypothesis'],[]),
+          (23482564,23482563,'beta-hydroxybutyrate-preclinical-rheumatoid-arthritis',['Rheumatoid arthritis','Preclinical phase','ACPA','Peptidylarginine deaminase','PAD2','PAD4','NLRP3','Beta-hydroxybutyrate','Exogenous ketosis','Antigen-directed therapy','AHDI hypothesis'],['This preprint sets out','Beta-hydroxybutyrate (BHB) inhibits','The design proposed is']),
+          (23822868,23822867,'no-recognition-error-matrix-immune-mediated-diseases',['Autoimmunity','Immune-mediated disease','Antigen','Post-translational modification','Immunological tolerance','Antigen presentation','Antigen-directed therapy','AHDI hypothesis'],['Objective.','Methods.','Results.','Conclusions.','Fifth in a series']),
+          (24426541,24426540,'when-immune-mediated-disease-can-resolve',['Immune-mediated disease','Autoimmunity','Antigen removal','Umbrella trial','Patient stratification','Beta-hydroxybutyrate','NLRP3','Molecular mimicry','AHDI hypothesis'],[]),
+          (24938721,24900770,'persistence-without-the-persistent',['Immune-mediated disease','2-Aminoethylphosphonate','Phosphonolipid','Carbon-phosphorus bond','Trypanosoma cruzi','Entamoeba histolytica','Phosphatidylserine','PCYT2','CD1','Antigen persistence','AHDI hypothesis'],[]),
+          ]
+          def get(u):
+              for k in range(5):
+                  try:
+                      return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'ipotesiahdi.it build'}),timeout=60).read()
+                  except Exception as e:
+                      print(u,e); time.sleep(8*(k+1))
+              raise SystemExit('cannot fetch '+u)
+          DROP=('Version 2 (October 2026)','Changes in version 2','A full exposition of the hypothesis','Fifth in a series','Sixth in a series','Seventh in a series')
+          def paras(d,cuts,rid):
+              d=d.replace('&nbsp;',' ')
+              if '<pre>' in d:
+                  d=re.sub(r'</?(pre|code)>','',d); L=[x for x in d.split('\n\n')]
+              else:
+                  if rid==23338739: d=d.replace('serum banks.<br>','serum banks.</p><p>')
+                  d=d.replace('<br>',' ')
+                  for c in cuts:
+                      assert d.count(c)==1,(rid,c,d.count(c)); d=d.replace(c,'</p><p>'+c)
+                  d=re.sub(r'</?(ul|p)>','\n\n',d); d=d.replace('<li>','\n\n').replace('</li>','\n\n'); L=d.split('\n\n')
+              O=[]
+              for x in L:
+                  x=re.sub(r'\s+',' ',x).strip()
+                  if not re.sub('<[^>]+>','',x).strip() or x.startswith(DROP): continue
+                  x=re.sub(r'^(Background|Objective|Methods|Results|Conclusions|Proposal|Protocol|Falsification|Mechanism proposed for test|Experiments)\.',r'<strong>\1.</strong>',x)
+                  O.append('<p>'+x+'</p>')
+              return O
+          T=open('en/author.html',encoding='utf-8').read()
+          ARR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg>'
+          HEAD=T[T.index('<header class="testa"'):T.index('<main>')]
+          FOOT=T[T.index('<footer'):T.index('</footer>')+9]
+          def rel(s):
+              s=s.replace('href="#top" aria-current=page','href="author.html"')
+              s=re.sub(r'href="(?!\.\./|https?:|mailto:|#)([^"]+)"',r'href="../en/\1"',s)
+              return s
+          HEAD=rel(HEAD).replace('href="../autore.html"','href="../autore.html#preprint"'); FOOT=rel(FOOT)
+          e=lambda s:html.escape(s,quote=True)
+          MO='January February March April May June July August September October November December'.split()
+          os.makedirs('papers',exist_ok=True); M=[]
+          for i,(rid,con,slug,kw,cuts) in enumerate(P,1):
+              j=json.loads(get('https://zenodo.org/api/records/%d'%rid)); m=j['metadata']; f=j['files'][0]
+              b=get('https://zenodo.org/records/%d/files/%s?download=1'%(rid,quote(f['key'])))
+              assert 'md5:'+hashlib.md5(b).hexdigest()==f['checksum'] and b[:4]==b'%PDF',rid
+              open('papers/%s.pdf'%slug,'wb').write(b)
+              t=m['title'].replace('Persistent - A','Persistent: A'); y,mo,dd=m['publication_date'].split('-')
+              ver=re.sub(r'\D','',m.get('version') or '1') or '1'
+              M.append(dict(n=i,con=con,slug=slug,t=t,y=y,mo=mo,d=dd,ver=ver,kw=kw or [k[0].upper()+k[1:] for k in m['keywords']]+['AHDI hypothesis'],ab=paras(m['description'],cuts,rid),kb=len(b)//1024)); time.sleep(3)
+          for k,p in enumerate(M):
+              u=S+'papers/'+p['slug']+'.html'; pdf=S+'papers/'+p['slug']+'.pdf'; doi='10.5281/zenodo.%d'%p['con']
+              short=p['t'].split(':')[0]; plain=re.sub('<[^>]+>','',' '.join(p['ab'])); plain=html.unescape(plain)
+              ds=plain[:240].rsplit(' ',1)[0].rstrip(',;:')+'…'
+              date='%d %s %s'%(int(p['d']),MO[int(p['mo'])-1],p['y'])
+              ld={"@context":"https://schema.org","@type":"ScholarlyArticle","headline":p['t'][:110],"name":p['t'],"author":{"@type":"Person","name":"Giuseppe Trovato","sameAs":"https://orcid.org/0000-0002-3045-990X"},"datePublished":'-'.join((p['y'],p['mo'],p['d'])),"inLanguage":"en","url":u,"sameAs":"https://doi.org/"+doi,"identifier":doi,"license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":True,"keywords":p['kw'],"abstract":plain,"encoding":{"@type":"MediaObject","contentUrl":pdf,"encodingFormat":"application/pdf"}}
+              tags=[('citation_title',p['t']),('citation_author','Trovato, Giuseppe'),('citation_author_orcid','0000-0002-3045-990X'),('citation_publication_date','/'.join((p['y'],p['mo'],p['d']))),('citation_doi',doi),('citation_publisher','Zenodo'),('citation_language','en'),('citation_abstract_html_url',u),('citation_pdf_url',pdf)]+[('citation_keywords',x) for x in p['kw']]
+              pr=M[k-1] if k else None; nx=M[k+1] if k+1<len(M) else None
+              nav=''.join('<a class="btn ov" href="%s.html"><span>%s paper: %s</span>%s</a>'%(q['slug'],w,e(q['t'].split(':')[0]),ARR) for q,w in ((nx,'Next'),(pr,'Previous')) if q)
+              h='<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s · Giuseppe Trovato</title><meta name="description" content="%s">'%(e(p['t']),e(ds))
+              h+=''.join('<meta name="%s" content="%s">'%(a,e(c)) for a,c in tags)
+              h+='<link rel="canonical" href="%s"><script type="application/ld+json">%s</script><link rel="stylesheet" href="../style.css"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta property="og:type" content="article"><meta property="og:site_name" content="The AHDI hypothesis"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%scondivisione-en.jpg"><meta name="twitter:card" content="summary_large_image">'%(u,json.dumps(ld,ensure_ascii=False).replace('</','<\\/'),e(p['t']),e(ds),u,S)
+              h+='<style>.art h1{font-size:clamp(27px,3.3vw,42px);line-height:1.2}.art .chi{font-size:19px;margin-top:18px}.art .az{display:flex;flex-wrap:wrap;gap:18px;margin-top:30px}.art .az .btn,.serie .btn{margin:0!important}.testo-ab p{max-width:46em;margin-top:18px}.cita{max-width:46em;margin-top:18px;overflow-wrap:anywhere}.serie{display:flex;flex-direction:column;align-items:flex-start;gap:20px;margin-top:28px}</style></head><body>\n'
+              h+=HEAD+'<main class="art"><section class="dark band testata"><div class="in"><h1>%s</h1><p class="chi">Giuseppe Trovato</p><p>Preprint %d of 7 · %s · version %s · not yet reviewed by a journal</p><div class="az"><a class="btn" href="%s.pdf"><span>Read the full text (PDF, %d KB)</span>%s</a><a class="btn o" href="https://doi.org/%s"><span>Open the Zenodo record</span>%s</a></div></div></section>'%(e(p['t']),p['n'],date,p['ver'],p['slug'],p['kb'],ARR,doi,ARR)
+              h+='<section class="band"><div class="in"><h2>Abstract</h2><div class="testo-ab">%s</div><p class="cita"><b>Keywords:</b> %s</p></div></section>'%('\n'.join(p['ab']),e('; '.join(p['kw'])))
+              h+='<section class="band lil"><div class="in"><h2>How to cite this paper</h2><p class="cita">Trovato G. %s. Zenodo; %s. doi:<a href="https://doi.org/%s">%s</a></p><p class="cita">ORCID <a href="https://orcid.org/0000-0002-3045-990X">0000-0002-3045-990X</a>. Distributed under a <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 license</a>.</p><h2 style="margin-top:56px">The other papers</h2><div class="serie">%s<a class="btn v" href="../en/author.html#preprint"><span>All seven papers</span>%s</a></div></div></section></main>'%(e(p['t']),p['y'],doi,doi,nav,ARR)
+              open('papers/%s.html'%p['slug'],'w',encoding='utf-8').write(h+FOOT+'\n</body></html>\n')
+          for fn,pre,old,new in (('en/author.html','../','Read on Zenodo','Abstract and PDF'),('autore.html','','Leggi su Zenodo','Riassunto e PDF')):
+              s=open(fn,encoding='utf-8').read()
+              for p in M:
+                  d='10.5281/zenodo.%d'%p['con']; a='href="https://doi.org/%s"><span>%s'%(d,old); c='<code>doi:%s</code>'%d
+                  assert s.count(a)==1 and s.count(c)==1,(fn,d,s.count(a),s.count(c))
+                  s=s.replace(a,'href="%spapers/%s.html"><span>%s'%(pre,p['slug'],new)).replace(c,'<code><a href="https://doi.org/%s">doi:%s</a></code>'%(d,d))
+              open(fn,'w',encoding='utf-8').write(s)
+          TI={'en/index.html':'The AHDI hypothesis · A rereading of autoimmune and immune-mediated diseases','en/understand-the-hypothesis.html':'The AHDI hypothesis explained · Autoimmune and immune-mediated diseases','en/atlas.html':'Atlas of 205 autoimmune and immune-mediated diseases · The AHDI hypothesis','en/for-physicians.html':'Autoimmune diseases and antigen persistence, for physicians · The AHDI hypothesis','en/research.html':'Falsification tests and study proposals on autoimmune disease · The AHDI hypothesis','en/author.html':'Giuseppe Trovato, MD · Preprints and books on the AHDI hypothesis'}
+          for fn,t in TI.items():
+              s=open(fn,encoding='utf-8').read(); o=re.search('<title>(.*?)</title>',s).group(1)
+              s=s.replace('<title>'+o+'</title>','<title>'+t+'</title>').replace('property="og:title" content="'+o+'"','property="og:title" content="'+t+'"'); open(fn,'w',encoding='utf-8').write(s)
+          s=open('sitemap.xml').read()
+          s=s.replace('</urlset>',''.join('  <url><loc>%spapers/%s.html</loc></url>\n'%(S,p['slug']) for p in M)+'</urlset>'); open('sitemap.xml','w').write(s)
+          EOF
+          python3 /tmp/b.py
+          git rm -q --cached .github/workflows/papers.yml || true
+          git config user.name yupdiet
+          git config user.email yupdiet@users.noreply.github.com
+          git add papers en autore.html sitemap.xml
+          git reset -q .github || true
+          git commit -m "Pagine dei sette preprint con riassunto, PDF e dati per Google Scholar"
+          git push
