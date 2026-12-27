@@ -75,14 +75,16 @@ for(const s of document.querySelectorAll('.mal')){
   const tit=est.querySelector('h2'), bollo=est.querySelector('.bollo'),
         sotto=est.querySelector('.sotto'),
         righe=est.querySelector('.righe'), chiudi=est.querySelector('.chiudi');
-  chiudi.textContent=en?'Close this panel':'Chiudi questo riquadro';
+  chiudi.textContent=en?'Back to the six areas':'Torna alle sei aree';
   sotto.textContent=en
     ?'Below this panel the complete list of all 205 diseases stays as it is, with the search box.'
     :'Sotto questo riquadro resta l\'elenco completo delle 205 malattie, con la ricerca per nome.';
 
+  let origine=null;
   const nascondi=()=>{est.hidden=true; righe.innerHTML=''};
-  chiudi.addEventListener('click',()=>{nascondi();
-    document.getElementById('elenco').scrollIntoView({block:'start'})});
+  chiudi.addEventListener('click',()=>{const t=origine; nascondi();
+    if(t){const y=t.getBoundingClientRect().top+window.scrollY-110;
+      window.scrollTo({top:y>0?y:0}); }});
   const q=sez.querySelector('[type=search]');
   if(q) q.addEventListener('input',()=>{if(q.value.trim())nascondi()});
 
@@ -103,7 +105,7 @@ for(const s of document.querySelectorAll('.mal')){
       const ul=document.createElement('ul'); ul.className='elenco';
       for(const x of mie){const c=x.cloneNode(true); c.hidden=false; ul.appendChild(c)}
       righe.appendChild(ul);
-      est.hidden=false;
+      est.hidden=false; origine=a.closest('section')||a;
       requestAnimationFrame(()=>{const y=est.getBoundingClientRect().top+window.scrollY-72;
         window.scrollTo({top:y>0?y:0})});
     });
