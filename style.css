@@ -324,3 +324,6 @@ legend{font-weight:700;padding:0;margin-bottom:7px}
 .estratto .capo{gap:14px}}
 .estratto .chiudi{margin-top:28px;border:2px solid var(--acqua);background:none;color:var(--acqua);font:700 16px/1 Figtree,sans-serif;min-height:46px;padding:0 22px;border-radius:10px;cursor:pointer}
 .estratto .chiudi:hover,.estratto .chiudi:focus-visible{background:var(--acqua);color:var(--fondo)}
+
+.forte{font-weight:700;color:var(--viola)}
+.dark .forte,.band.dark .forte{color:#fff}
